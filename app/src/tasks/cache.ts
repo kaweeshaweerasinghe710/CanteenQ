@@ -60,11 +60,57 @@ export type CacheResult<T> = {
  *   1. AsyncStorage keeps strings only, and returns null for a key with nothing saved.
  *   2. An old copy is better than an empty screen.
  */
+
 export async function loadWithCache<T>(
   key: string,
   ttlMs: number,
   fetcher: () => Promise<T>,
 ): Promise<CacheResult<T>> {
   // ✏️ INSERT YOUR CODE HERE (Task 3)
-  throw new Error('TODO Task 3');
+
+  const savedText = await AsyncStorage.getItem(key);
+
+  let oldCache: Saved<T> | null = null;
+
+
+if (savedText !== null) {
+  const loaded: Saved<T> = JSON.parse(savedText);
+  oldCache = loaded;
+
+  const age = Date.now() - loaded.savedAt;
+
+  if (age < ttlMs) {
+    return {
+      data: loaded.data,
+      source: 'cache',
+    };
+  }
 }
+
+
+  try {
+    const newData = await fetcher();
+
+    const newCache: Saved<T> = {
+      savedAt: Date.now(),
+      data: newData,
+    };
+
+    await AsyncStorage.setItem(key, JSON.stringify(newCache));
+
+    return {
+      data: newData,
+      source: 'network',
+    };
+  } catch (error) {
+    if (oldCache !== null) {
+      return {
+        data: oldCache.data,
+        source: 'old-cache',
+      };
+    }
+
+    throw error;
+  }
+}
+
