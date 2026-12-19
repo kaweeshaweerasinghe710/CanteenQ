@@ -42,7 +42,16 @@
  *   2. Without stop(), polling keeps using data and battery after the user leaves
  *      the screen.
  */
+
 export function startPolling(task: () => void, intervalMs: number): () => void {
-  // ✏️ INSERT YOUR CODE HERE (Task 4)
-  throw new Error('TODO Task 4');
+  task();
+
+  const timerId = setInterval(() => {
+    task();
+  }, intervalMs);
+
+  return () => {
+    clearInterval(timerId);
+  };
 }
+
