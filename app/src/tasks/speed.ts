@@ -45,7 +45,29 @@
  *      server, which would make the network look instantly fast (cache busting).
  *   3. Requests sent all at once share the link and slow each other down.
  */
+
 export async function measureLatency(url: string, runs: number): Promise<number> {
-  // ✏️ INSERT YOUR CODE HERE (Task 2)
-  throw new Error('TODO Task 2');
+  let totalTime = 0;
+
+  for (let i = 0; i < runs; i++) {
+    // Record the starting time
+    const startTime = Date.now();
+
+    // Add a unique timestamp to the URL
+    const requestUrl = `${url}?t=${startTime}`;
+
+    // Send request and wait until the response arrives
+    await fetch(requestUrl);
+
+    // Calculate request duration
+    const endTime = Date.now();
+    const duration = endTime - startTime;
+
+    // Add duration to total time
+    totalTime += duration;
+  }
+
+  // Calculate and round the average latency
+  return Math.floor(totalTime / runs + 0.5);
 }
+
