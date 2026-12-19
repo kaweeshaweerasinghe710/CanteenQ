@@ -59,11 +59,24 @@ export type ChatConnection = {
  *   2. Messages arrive through the socket's message handler, as text.
  */
 
-export function connectChat(url: string, onMessage: (message: ChatMessage) => void): ChatConnection {
-  
-  const socket = new WebSocket(url);
 
+export function connectChat(url: string, onMessage: (message: ChatMessage) => void): ChatConnection {
+  // ✏️ INSERT YOUR CODE HERE (Task 5)
+
+  const socket = new WebSocket(url);
   let isClosed = false;
+  const pendingMessages: string[] = [];
+
+  socket.onopen = () => {
+    while (pendingMessages.length > 0 && !isClosed) {
+      const text = pendingMessages.shift()!;
+
+      socket.send(JSON.stringify({
+        type: 'chat',
+        text,
+      }));
+    }
+  };
 
   socket.onmessage = (event) => {
     if (!isClosed) {
@@ -74,20 +87,24 @@ export function connectChat(url: string, onMessage: (message: ChatMessage) => vo
 
   return {
     send: (text: string) => {
-      if (!isClosed && socket.readyState === WebSocket.OPEN) {
+      if (isClosed) return;
+
+      if (socket.readyState === WebSocket.OPEN) {
         socket.send(JSON.stringify({
           type: 'chat',
-          text: text,
+          text,
         }));
+      } else if (socket.readyState === WebSocket.CONNECTING) {
+        pendingMessages.push(text);
       }
     },
 
     close: () => {
       if (!isClosed) {
         isClosed = true;
+        pendingMessages.length = 0;
         socket.close();
       }
     },
   };
 }
-
