@@ -17,9 +17,9 @@ The app then says "Hi, 214001A" and shows it at the top of every screen, sends i
 
 Then fill in the rest (**5 marks** for this section). Replace each `<...>` below with your own answer. Keep the labels (`**Name:**` and so on) exactly as they are, because the grader reads them.
 
-- **Name:** <your full name>
+- **Name:** M.K.H Weerasinghe
 - **Index number:** 234222U
-- **AI tools used:** <"None", or which tool you used and what for, e.g. "ChatGPT, to explain what a WebSocket is">
+- **AI tools used:** Claude, to explain concepts, hints and errors
 
 ## What CanteenQ is
 
